@@ -584,6 +584,7 @@ you should place your code here."
 
   ;; ____________________________ key-bindings _________________________________
   (global-unset-key (kbd "C-SPC"))  ;; DONT response Ctrl+Space which is input-method switching.
+
   ;; Unbind C-m to RET. See https://emacs.stackexchange.com/questions/20240/how-to-distinguish-c-m-from-return
   ;; 在各种终端下, C-m / RET 都对应 ASCII control character "Carriage Return". emacs 终端也需要支持这种规范;
   ;; 这里使用 input-decode-map 将 C-m 区分开来. 命令详解:
@@ -595,19 +596,16 @@ you should place your code here."
 
   ;; All My(Comtom) Hotkeys are with prefix `C-m' , m for my.
 
+  ;; ____________________________ 设置一些最常用功能的快捷键.
+  (evil-define-key 'normal global-map (kbd "C-j") (lambda () (interactive) (evil-next-line 3)))
+  (evil-define-key 'normal global-map (kbd "C-k") (lambda () (interactive) (evil-previous-line 3)))
+  (evil-define-key 'normal global-map (kbd "C-e") 'ivy-switch-buffer)  ; Follow eclipse convention.
+  (global-set-key (kbd "C-l") 'evil-window-next)
   (global-set-key (kbd "C-;") 'org-time-stamp-inactive)  ; Follow excel convention;
-  (global-set-key (kbd "<C-tab>") 'next-buffer)
-  ;; (with-eval-after-load 'evil
-  ;;   (define-key evil-motion-state-map (kbd "g l") 'evil-end-of-line)
-  ;;   (define-key evil-motion-state-map (kbd "g h") 'evil-beginning-of-line)
-  ;;   ;; (define-key evil-motion-state-map (kbd "<C-tab>") 'evil-next-buffer)
-  ;;   )
-  (evil-define-key '(normal insert visual) 'global (kbd "C-e") 'ivy-switch-buffer)  ; Follow eclipse convention.
+
   ;; ____________________________ Expand / Contract(Shrink) Region
   (global-set-key (kbd "M-P") 'er/expand-region)    ; Follow eclipse convention But substitute <Up> with p.
   (global-set-key (kbd "M-N") 'er/contract-region)  ; Follow eclipse convention But substitute <Donw> with n.
-  ;; ____________________________ Goto Line
-  (global-set-key (kbd "C-l") 'avy-goto-line)
 
   ;; ________________________________ HOOK _____________________________________
   (add-hook 'markdown-mode-hook
@@ -662,7 +660,7 @@ If `basename' is empty, generate a default name."
            (result (my/save-clipboard-image savepath)))
       (cond ((= result 0)
              (insert "#+ATTR_HTML: :WIDTH \n") ;; 插入属性行
-             (insert (concat "[[file:" savepath "]]")) ;; 插入图片链接
+             (insert (concat "[[this-file-assets:./" basename ".png]]")) ;; 插入图片链接
              (org-display-inline-images)))))
 
   (global-set-key (kbd "<C-m> i p") 'my/image-paste)        ;; <C-m> is My prefix, i for image, p for paste.
@@ -898,50 +896,14 @@ This function is called at the very end of Spacemacs initialization."
                   ("convert -density %D -trim -antialias %f -quality 100 %O"))))
  '(org-startup-with-inline-images nil)
  '(package-selected-packages
-   '(gnu-elpa-keyring-update add-node-modules-path company-web web-completion-data counsel-css flycheck pkg-info epl helm-css-scss helm helm-core impatient-mode simple-httpd prettier-js web-beautify undo-tree queue spinner magit-section compat shrink-path fcitx org-fragtog org-elp web-mode tagedit slim-mode scss-mode sass-mode pug-mode haml-mode emmet-mode org-preview-html company yasnippet cdlatex json-mode dash-functional anaconda-mode pythonic evil-vimish-fold vimish-fold yaml-mode vimrc-mode phi-rectangle rectangle-utils edit-indirect auto-complete-auctex company-auctex auto-completion-auctex auctex doom-modeline ewal-doom-themes doom-acario-dark-theme doom-solarized-dark-theme doom-material-theme doom-dark+-theme doom-theme doom-themes-theme spaceline-all-the-icons all-the-icons org-category-capture alert log4e gntp markdown-mode magit-popup gitignore-mode magit git-commit with-editor transient ivy-posframe packed wgrep smex ivy-hydra counsel-projectile counsel swiper ivy yapfify ws-butler winum which-key volatile-highlights vi-tilde-fringe uuidgen use-package unfill toc-org spaceline smeargle restart-emacs rainbow-delimiters pyvenv pytest pyenv-mode py-isort popwin pip-requirements persp-mode pcre2el paradox orgit org-projectile org-present org-pomodoro org-mime org-download org-bullets open-junk-file neotree mwim move-text mmm-mode markdown-toc magit-gitflow macrostep lorem-ipsum live-py-mode linum-relative link-hint indent-guide imenu-list hy-mode hungry-delete htmlize hl-todo highlight-parentheses highlight-numbers highlight-indentation helm-themes helm-swoop helm-pydoc helm-projectile helm-mode-manager helm-make helm-gitignore helm-flx helm-descbinds helm-company helm-c-yasnippet helm-ag google-translate golden-ratio gnuplot gitconfig-mode gitattributes-mode git-timemachine git-messenger git-link gh-md fuzzy flx-ido fill-column-indicator fancy-battery eyebrowse expand-region exec-path-from-shell evil-visualstar evil-visual-mark-mode evil-unimpaired evil-tutor evil-surround evil-search-highlight-persist evil-numbers evil-nerd-commenter evil-mc evil-matchit evil-magit evil-lisp-state evil-indent-plus evil-iedit-state evil-exchange evil-escape evil-ediff evil-args evil-anzu eval-sexp-fu elisp-slime-nav dumb-jump diminish define-word cython-mode company-statistics company-anaconda column-enforce-mode cnfonts clean-aindent-mode auto-yasnippet auto-highlight-symbol auto-compile aggressive-indent adaptive-wrap ace-window ace-link ace-jump-helm-line ac-ispell))
+   '(undo-tree queue spinner org-plus-contrib magit-section compat shrink-path fcitx org-fragtog org-elp web-mode tagedit slim-mode scss-mode sass-mode pug-mode haml-mode emmet-mode org-preview-html company yasnippet cdlatex json-mode dash-functional anaconda-mode pythonic evil-vimish-fold vimish-fold yaml-mode vimrc-mode phi-rectangle rectangle-utils edit-indirect auto-complete-auctex company-auctex auto-completion-auctex auctex doom-modeline ewal-doom-themes doom-acario-dark-theme doom-solarized-dark-theme doom-material-theme doom-dark+-theme doom-theme doom-themes-theme spaceline-all-the-icons all-the-icons org-category-capture alert log4e gntp markdown-mode magit-popup gitignore-mode magit git-commit with-editor transient ivy-posframe packed wgrep smex ivy-hydra counsel-projectile counsel swiper ivy yapfify ws-butler winum which-key volatile-highlights vi-tilde-fringe uuidgen use-package unfill toc-org spaceline smeargle restart-emacs rainbow-delimiters pyvenv pytest pyenv-mode py-isort popwin pip-requirements persp-mode pcre2el paradox orgit org-projectile org-present org-pomodoro org-mime org-download org-bullets open-junk-file neotree mwim move-text mmm-mode markdown-toc magit-gitflow macrostep lorem-ipsum live-py-mode linum-relative link-hint indent-guide imenu-list hy-mode hungry-delete htmlize hl-todo highlight-parentheses highlight-numbers highlight-indentation helm-themes helm-swoop helm-pydoc helm-projectile helm-mode-manager helm-make helm-gitignore helm-flx helm-descbinds helm-company helm-c-yasnippet helm-ag google-translate golden-ratio gnuplot gitconfig-mode gitattributes-mode git-timemachine git-messenger git-link gh-md fuzzy flx-ido fill-column-indicator fancy-battery eyebrowse expand-region exec-path-from-shell evil-visualstar evil-visual-mark-mode evil-unimpaired evil-tutor evil-surround evil-search-highlight-persist evil-numbers evil-nerd-commenter evil-mc evil-matchit evil-magit evil-lisp-state evil-indent-plus evil-iedit-state evil-exchange evil-escape evil-ediff evil-args evil-anzu eval-sexp-fu elisp-slime-nav dumb-jump diminish define-word cython-mode company-statistics company-anaconda column-enforce-mode cnfonts clean-aindent-mode auto-yasnippet auto-highlight-symbol auto-compile aggressive-indent adaptive-wrap ace-window ace-link ace-jump-helm-line ac-ispell))
  '(safe-local-variable-values
-   '((eval load-file
+   '((eval my/org-local-setup)
+     (eval load-file
            (expand-file-name "log.el"
                              (file-name-directory
                               (or load-file-name buffer-file-name))))
-     (eval progn
-           (font-lock-add-keywords nil
-                                   '(("\\<Buy\\>" 0
-                                      '(:foreground "red" :weight bold)
-                                      t))
-                                   'append)
-           (font-lock-add-keywords nil
-                                   '(("\\<Sell\\>" 0
-                                      '(:foreground "green" :weight bold)
-                                      t))
-                                   'append)
-           (font-lock-add-keywords nil
-                                   '((ek/match-pos-decimal 1 'pos-decimal-face t))
-                                   'append)
-           (font-lock-add-keywords nil
-                                   '((ek/match-neg-dicimal 1 'neg-decimal-face t))
-                                   'append)
-           (font-lock-add-keywords nil
-                                   '((ek/match-integer 1 'integer-face t))
-                                   'append))
-     (eval progn
-           (font-lock-add-keywords nil
-                                   '((ek/match-pos-decimal 1 'pos-decimal-face t))
-                                   'append)
-           (font-lock-add-keywords nil
-                                   '((ek/match-neg-dicimal 1 'neg-decimal-face t))
-                                   'append)
-           (font-lock-add-keywords nil
-                                   '((ek/match-integer 1 'integer-face t))
-                                   'append)
-           (font-lock-flush))
-     (eval font-lock-add-keywords nil
-           '(("\\(| [0-9-]+ | [0-9:]+ | [^|]+ | \\)B\\( |\\)" 3
-              '(:foreground "red")
-              prepend)
-             ("\\(| [0-9-]+ | [0-9:]+ | [^|]+ | \\)S\\( |\\)" 3
-              '(:foreground "green")
-              prepend)))
+     (eval highlight-lines-matching-regexp "^- v.*" 'widget-documentation)
      (org-image-actual-width quote
                              (400))
      (org-image-actual-width quote
